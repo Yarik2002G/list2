@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Nordic Day · Дневной трекер</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f9f6f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #4a3b32;
+      padding: 20px 16px 40px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* заголовок и дата */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 450;
+      letter-spacing: -0.5px;
+      color: #5c4b3c;
+    }
+    .date-badge {
+      background: #e7dbd0;
+      color: #4a3b32;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    /* мотивация */
+    .motivation-card {
+      background: #f3ede5;
+      border-radius: 28px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+      border: 1px solid rgba(176, 142, 116, 0.15);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #5c4b3c;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    /* прогресс-бар */
+    .progress-section {
+      background: #f3ede5;
+      border-radius: 28px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+      border: 1px solid rgba(176, 142, 116, 0.12);
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .progress-track {
+      height: 12px;
+      background: #e0d5c8;
+      border-radius: 30px;
+      overflow: hidden;
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #c2815e;
+      border-radius: 30px;
+      transition: width 0.35s ease;
+    }
+
+    /* форма добавления */
+    .add-task-form {
+      display: flex;
+      gap: 10px;
+      background: #f3ede5;
+      padding: 12px;
+      border-radius: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+    }
+    .add-task-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      padding: 12px 12px;
+      outline: none;
+      color: #4a3b32;
+    }
+    .add-task-form input::placeholder {
+      color: #ac9b8c;
+      font-weight: 300;
+    }
+    .btn {
+      background: #5c4b3c;
+      border: none;
+      color: white;
+      font-weight: 500;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(92, 75, 60, 0.2);
+    }
+    .btn:hover {
+      background: #4a3b32;
+    }
+    .btn-secondary {
+      background: #d9cbbc;
+      color: #3a322a;
+      box-shadow: none;
+      font-weight: 500;
+    }
+    .btn-secondary:hover {
+      background: #cbb5a2;
+    }
+    .btn-danger {
+      background: #b08978;
+      box-shadow: 0 4px 10px rgba(176, 137, 120, 0.3);
+    }
+    .btn-danger:hover {
+      background: #9b7565;
+    }
+
+    /* список задач */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .task-card {
+      background: #f3ede5;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.02);
+      border: 1px solid rgba(176, 142, 116, 0.1);
+    }
+    .task-check {
+      width: 28px;
+      height: 28px;
+      accent-color: #c2815e;
+      transform: scale(1.1);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-title {
+      flex: 2;
+      min-width: 120px;
+      font-weight: 480;
+      color: #3a322a;
+      word-break: break-word;
+    }
+    .task-completed .task-title {
+      text-decoration: line-through;
+      color: #a39282;
+    }
+    .numeric-fields {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #e7dbd0;
+      border-radius: 30px;
+      padding: 6px 12px;
+    }
+    .numeric-fields input {
+      width: 55px;
+      background: white;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #4a3b32;
+      outline: none;
+    }
+    .field-label {
+      font-size: 0.8rem;
+      color: #5c4b3c;
+      font-weight: 500;
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #b08978;
+      padding: 6px 10px;
+      border-radius: 20px;
+      transition: 0.2s;
+    }
+    .delete-btn:hover {
+      background: rgba(176,137,120,0.2);
+    }
+
+    /* раздел статистики */
+    .stats-card {
+      background: #f3ede5;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+    }
+    .stats-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .stat-item {
+      background: #e7dbd0;
+      border-radius: 20px;
+      padding: 12px;
+      flex: 1 1 100px;
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 1.6rem;
+      font-weight: 500;
+      color: #5c4b3c;
+    }
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    hr {
+      border: 0.5px solid rgba(176, 142, 116, 0.2);
+      margin: 8px 0 14px;
+    }
+
+    @media (max-width: 400px) {
+      .task-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .numeric-fields {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🌾 Nordic Day</h1>
+    <span class="date-badge" id="currentDate"></span>
+  </div>
+
+  <!-- мотивационное сообщение -->
+  <div class="motivation-card" id="motivationMessage">Загрузка...</div>
+
+  <!-- прогресс -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Сегодня</span>
+      <span id="progressText">0/0 задач</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- добавление задачи -->
+  <div class="add-task-form">
+    <input type="text" id="taskInput" placeholder="Например: 50 отжиманий или Прогулка" autocomplete="off" />
+    <button class="btn" id="addBtn">➕</button>
+  </div>
+
+  <!-- список задач -->
+  <div id="taskListContainer" class="task-list"></div>
+
+  <!-- статистика -->
+  <div class="stats-card">
+    <strong style="font-size:1.1rem;">📊 Статистика</strong>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="actions-row">
+      <button class="btn btn-secondary" id="clearHistoryBtn">🧹 Очистить историю</button>
+      <button class="btn btn-danger" id="deleteAllBtn">🗑 Удалить все задачи</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- хранилище ----------
+    const STORAGE_KEY = 'nordic_day_data';
+
+    // единая структура
+    let data = {
+      tasks: [],
+      history: {},   // "YYYY-MM-DD": { taskId: { done: boolean, amount: number } }
+      lastOpenDate: ""
+    };
+
+    // ---------- утилиты дат ----------
+    function getTodayKey() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDateDisplay(dateKey) {
+      const [y,m,d] = dateKey.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    // ---------- загрузка / сохранение ----------
+    function load() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          data = JSON.parse(stored);
+          // миграция/проверка структуры
+          if (!data.tasks) data.tasks = [];
+          if (!data.history) data.history = {};
+          if (!data.lastOpenDate) data.lastOpenDate = "";
+        } catch (e) {
+          resetData();
+        }
+      } else {
+        resetData();
+      }
+    }
+
+    function resetData() {
+      data = {
+        tasks: [],
+        history: {},
+        lastOpenDate: ""
+      };
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // ---------- работа с задачами ----------
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substring(2,6);
+    }
+
+    function extractNumberFromTitle(title) {
+      const match = title.match(/(\d+)/);
+      return match ? parseInt(match[1], 10) : null;
+    }
+
+    function addTask(title) {
+      const trimmed = title.trim();
+      if (!trimmed) return false;
+      const target = extractNumberFromTitle(trimmed);
+      const task = {
+        id: generateId(),
+        title: trimmed,
+        target: target,
+        createdAt: new Date().toISOString()
+      };
+      data.tasks.push(task);
+      save();
+      return true;
+    }
+
+    function deleteTask(taskId) {
+      if (!confirm('Удалить эту задачу навсегда?')) return false;
+      data.tasks = data.tasks.filter(t => t.id !== taskId);
+      // удаляем также упоминания в истории (опционально, но чистота)
+      Object.keys(data.history).forEach(day => {
+        if (data.history[day][taskId]) {
+          delete data.history[day][taskId];
+        }
+      });
+      save();
+      return true;
+    }
+
+    function updateTarget(taskId, newTarget) {
+      const task = data.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const parsed = newTarget === '' || newTarget === null ? null : parseInt(newTarget, 10);
+      task.target = isNaN(parsed) ? null : parsed;
+      save();
+    }
+
+    function getTodayHistory() {
+      const today = getTodayKey();
+      if (!data.history[today]) {
+        data.history[today] = {};
+      }
+      return data.history[today];
+    }
+
+    function updateAmount(taskId, amountValue) {
+      const today = getTodayKey();
+      if (!data.history[today]) data.history[today] = {};
+      const task = data.tasks.find(t => t.id === taskId);
+      const parsed = amountValue === '' ? 0 : parseInt(amountValue, 10);
+      const amount = isNaN(parsed) ? 0 : Math.max(0, parsed);
+
+      data.history[today][taskId] = {
+        done: false,
+        amount: amount
+      };
+
+      // автоматическая отметка выполнения, если цель существует и amount >= target
+      if (task && task.target !== null && amount >= task.target) {
+        data.history[today][taskId].done = true;
+      } else if (task && task.target === null) {
+        // если цели нет, done управляется чекбоксом вручную
+      }
+      save();
+    }
+
+    function toggleTaskDone(taskId) {
+      const today = getTodayKey();
+      if (!data.history[today]) data.history[today] = {};
+      const task = data.tasks.find(t => t.id === taskId);
+      const current = data.history[today][taskId];
+      const hasCurrent = current && typeof current.done === 'boolean';
+      const isDone = hasCurrent ? current.done : false;
+      const newDone = !isDone;
+
+      data.history[today][taskId] = {
+        done: newDone,
+        amount: hasCurrent ? current.amount : (task && task.target ? 0 : 0)
+      };
+      save();
+    }
+
+    // сброс для нового дня (вызывается при открытии)
+    function resetForNewDayIfNeeded() {
+      const today = getTodayKey();
+      if (data.lastOpenDate !== today) {
+        // Новый день: сбрасываем done и amount в today (но не удаляем историю)
+        // История прошлых дней остаётся.
+        data.history[today] = {}; // чистый лист на сегодня
+        data.lastOpenDate = today;
+        save();
+      }
+    }
+
+    // ---------- статистика ----------
+    function calculateStats() {
+      const today = getTodayKey();
+      const tasks = data.tasks;
+      const todayHistory = data.history[today] || {};
+
+      let totalTasks = tasks.length;
+      let completedToday = 0;
+      let numericGoalsAchieved = 0;
+
+      tasks.forEach(task => {
+        const record = todayHistory[task.id];
+        if (record && record.done) {
+          completedToday++;
+          if (task.target !== null) {
+            numericGoalsAchieved++;
+          }
+        }
+      });
+
+      const percentToday = totalTasks === 0 ? 0 : Math.round((completedToday / totalTasks) * 100);
+
+      // вчера и неделю назад
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterdayKey = formatDateKey(yesterdayDate);
+
+      const weekAgoDate = new Date();
+      weekAgoDate.setDate(weekAgoDate.getDate() - 7);
+      const weekAgoKey = formatDateKey(weekAgoDate);
+
+      function getDayCompletionPercent(dayKey) {
+        if (!data.history[dayKey]) return 0;
+        const dayHistory = data.history[dayKey];
+        let doneCount = 0;
+        tasks.forEach(t => {
+          if (dayHistory[t.id] && dayHistory[t.id].done) doneCount++;
+        });
+        return tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+      }
+
+      const yesterdayPercent = getDayCompletionPercent(yesterdayKey);
+      const weekAgoPercent = getDayCompletionPercent(weekAgoKey);
+
+      // серия дней (streak) – хотя бы одна выполненная задача
+      let streak = 0;
+      let checkDate = new Date();
+      while (true) {
+        const key = formatDateKey(checkDate);
+        const dayHistory = data.history[key];
+        if (dayHistory && Object.values(dayHistory).some(rec => rec.done)) {
+          streak++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      return {
+        totalTasks,
+        completedToday,
+        percentToday,
+        numericGoalsAchieved,
+        yesterdayPercent,
+        weekAgoPercent,
+        streak,
+        todayKey: today,
+        yesterdayKey,
+        weekAgoKey
+      };
+    }
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2,'0');
+      const d = String(date.getDate()).padStart(2,'0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMotivationMessage(stats) {
+      const { totalTasks, completedToday, percentToday, yesterdayPercent, weekAgoPercent } = stats;
+      if (totalTasks === 0) {
+        return '🌱 Добавьте свою первую задачу, чтобы начать день.';
+      }
+      if (percentToday === 100 && totalTasks > 0) {
+        return '🏆 Великолепно! Все задачи на сегодня выполнены. Вы супер!';
+      }
+
+      // сравнение с неделей назад
+      if (weekAgoPercent > 0 && percentToday > weekAgoPercent) {
+        const improvement = Math.round(((percentToday - weekAgoPercent) / weekAgoPercent) * 100);
+        return `📈 Сегодня вы сделали на ${improvement}% больше задач, чем неделю назад.`;
+      }
+      // сравнение со вчера
+      if (yesterdayPercent > 0 && percentToday > yesterdayPercent) {
+        const improvement = Math.round(((percentToday - yesterdayPercent) / yesterdayPercent) * 100);
+        return `✨ Сегодня вы улучшили результат на ${improvement}% по сравнению со вчера.`;
+      }
+      if (percentToday < yesterdayPercent && yesterdayPercent > 0) {
+        return '🍂 Не каждый день идеален. Сегодня достаточно сделать один маленький шаг.';
+      }
+      if (completedToday === 0 && totalTasks > 0) {
+        return '🌿 Начните с малого — отметьте первую задачу.';
+      }
+      return '⏳ Продолжайте в том же духе, каждый шаг важен.';
+    }
+
+    // ---------- очистка данных ----------
+    function clearHistory() {
+      if (!confirm('Удалить всю историю выполнения? Задачи останутся.')) return;
+      data.history = {};
+      // оставляем today пустым, чтобы не сломать день
+      data.history[getTodayKey()] = {};
+      save();
+    }
+
+    function deleteAllTasks() {
+      if (!confirm('Удалить ВСЕ задачи безвозвратно? Это действие нельзя отменить.')) return;
+      data.tasks = [];
+      // также чистим историю, относящуюся к удалённым задачам
+      data.history = {};
+      data.history[getTodayKey()] = {};
+      save();
+    }
+
+    // ---------- рендеринг ----------
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskListContainer = document.getElementById('taskListContainer');
+    const motivationEl = document.getElementById('motivationMessage');
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+    const currentDateEl = document.getElementById('currentDate');
+    const statsGrid = document.getElementById('statsGrid');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const deleteAllBtn = document.getElementById('deleteAllBtn');
+
+    function render() {
+      const today = getTodayKey();
+      currentDateEl.textContent = formatDateDisplay(today);
+
+      const todayHistory = data.history[today] || {};
+
+      // рендер задач
+      taskListContainer.innerHTML = '';
+      if (data.tasks.length === 0) {
+        taskListContainer.innerHTML = `<div style="padding:20px;text-align:center;color:#a39282;">Пока задач нет. Добавьте первую ✍️</div>`;
+      }
+
+      data.tasks.forEach(task => {
+        const record = todayHistory[task.id] || { done: false, amount: 0 };
+        const isDone = record.done || false;
+        const amount = record.amount || 0;
+        const hasTarget = task.target !== null;
+
+        const card = document.createElement('div');
+        card.className = `task-card ${isDone ? 'task-completed' : ''}`;
+
+        // чекбокс
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.className = 'task-check';
+        check.checked = isDone;
+        check.addEventListener('change', () => {
+          toggleTaskDone(task.id);
+          render();
+        });
+
+        // название
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'task-title';
+        titleSpan.textContent = task.title;
+
+        // блок числовых полей
+        const numericDiv = document.createElement('div');
+        numericDiv.className = 'numeric-fields';
+
+        if (hasTarget) {
+          const targetLabel = document.createElement('span');
+          targetLabel.className = 'field-label';
+          targetLabel.textContent = '🎯';
+          const targetInput = document.createElement('input');
+          targetInput.type = 'number';
+          targetInput.min = '0';
+          targetInput.value = task.target;
+          targetInput.style.width = '50px';
+          targetInput.addEventListener('change', (e) => {
+            updateTarget(task.id, e.target.value);
+            render();
+          });
+
+          const doneLabel = document.createElement('span');
+          doneLabel.className = 'field-label';
+          doneLabel.textContent = '✅';
+          const doneInput = document.createElement('input');
+          doneInput.type = 'number';
+          doneInput.min = '0';
+          doneInput.value = amount;
+          doneInput.addEventListener('change', (e) => {
+            updateAmount(task.id, e.target.value);
+            render();
+          });
+
+          numericDiv.appendChild(targetLabel);
+          numericDiv.appendChild(targetInput);
+          numericDiv.appendChild(doneLabel);
+          numericDiv.appendChild(doneInput);
+        } else {
+          // если цели нет, показываем только поле сделано (числовое) для удобства
+          const doneLabel = document.createElement('span');
+          doneLabel.className = 'field-label';
+          doneLabel.textContent = '📌';
+          const doneInput = document.createElement('input');
+          doneInput.type = 'number';
+          doneInput.min = '0';
+          doneInput.value = amount;
+          doneInput.addEventListener('change', (e) => {
+            updateAmount(task.id, e.target.value);
+            render();
+          });
+          numericDiv.appendChild(doneLabel);
+          numericDiv.appendChild(doneInput);
+        }
+
+        // кнопка удаления
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.innerHTML = '🗑';
+        delBtn.setAttribute('aria-label', 'Удалить задачу');
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (deleteTask(task.id)) {
+            render();
+          }
+        });
+
+        card.appendChild(check);
+        card.appendChild(titleSpan);
+        card.appendChild(numericDiv);
+        card.appendChild(delBtn);
+        taskListContainer.appendChild(card);
+      });
+
+      // статистика и прогресс
+      const stats = calculateStats();
+      progressText.textContent = `${stats.completedToday}/${stats.totalTasks} задач`;
+      progressFill.style.width = stats.totalTasks ? `${stats.percentToday}%` : '0%';
+      motivationEl.textContent = getMotivationMessage(stats);
+
+      // рендер статистики в карточке
+      statsGrid.innerHTML = `
+        <div class="stat-item"><span class="stat-number">${stats.percentToday}%</span><br>сегодня</div>
+        <div class="stat-item"><span class="stat-number">${stats.yesterdayPercent}%</span><br>вчера</div>
+        <div class="stat-item"><span class="stat-number">${stats.weekAgoPercent}%</span><br>неделю назад</div>
+        <div class="stat-item"><span class="stat-number">${stats.streak}</span><br>дней подряд</div>
+        <div class="stat-item"><span class="stat-number">${stats.numericGoalsAchieved}</span><br>целей достигнуто</div>
+      `;
+    }
+
+    // обработчики событий
+    addBtn.addEventListener('click', () => {
+      const title = taskInput.value;
+      if (addTask(title)) {
+        taskInput.value = '';
+        render();
+      }
+    });
+
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const title = taskInput.value;
+        if (addTask(title)) {
+          taskInput.value = '';
+          render();
+        }
+      }
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      clearHistory();
+      render();
+    });
+
+    deleteAllBtn.addEventListener('click', () => {
+      deleteAllTasks();
+      render();
+    });
+
+    // инициализация
+    function init() {
+      load();
+      resetForNewDayIfNeeded();
+      render();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
